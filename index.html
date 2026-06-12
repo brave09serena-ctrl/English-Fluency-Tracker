@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>English Fluency Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">A2-B1 IELTS September / October</p>
+      <h1>English Fluency Tracker</h1>
+      <p class="intro">Track 3-5 hours of daily English study, review what you learned, and build fluent communication with people from other countries.</p>
+    </div>
+    <div class="today-card">
+      <span id="todayDate">Today</span>
+      <strong id="todayPlanStatus">0 / 6 tasks</strong>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <nav class="nav-tabs" aria-label="App sections">
+      <button class="tab active" data-section="dashboard">Dashboard</button>
+      <button class="tab" data-section="review">Review Today</button>
+      <button class="tab" data-section="plan">Daily Plan</button>
+      <button class="tab" data-section="log">Study Log</button>
+      <button class="tab" data-section="vocabulary">Vocabulary</button>
+      <button class="tab" data-section="mistakes">Mistakes</button>
+      <button class="tab" data-section="shadowing">Shadowing</button>
+      <button class="tab" data-section="writingExamples">Writing Examples</button>
+    </nav>
+
+    <section class="panel active" id="dashboard">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Overview</p>
+          <h2>Dashboard</h2>
+        </div>
+        <button class="primary-button" type="button" data-jump="review">Review Today</button>
+      </div>
+      <div class="stats-grid">
+        <article class="stat"><span>Today</span><strong id="statToday">-</strong></article>
+        <article class="stat"><span>Current streak</span><strong id="statStreak">0 days</strong></article>
+        <article class="stat"><span>Total study days</span><strong id="statStudyDays">0</strong></article>
+        <article class="stat"><span>Total study hours</span><strong id="statStudyHours">0.0</strong></article>
+        <article class="stat"><span>Total vocabulary items</span><strong id="statVocabulary">0</strong></article>
+        <article class="stat"><span>Total mistakes</span><strong id="statMistakes">0</strong></article>
+        <article class="stat"><span>Total shadowing sentences</span><strong id="statShadowing">0</strong></article>
+        <article class="stat"><span>Total writing examples</span><strong id="statWritingExamples">0</strong></article>
+      </div>
+      <div class="dashboard-grid">
+        <article class="mini-panel">
+          <h3>Today’s Plan</h3>
+          <div id="dashboardTasks" class="compact-list"></div>
+        </article>
+        <article class="mini-panel">
+          <h3>Recent Study Logs</h3>
+          <div id="recentLogs" class="compact-list"></div>
+        </article>
+        <article class="mini-panel">
+          <h3>Recent Vocabulary</h3>
+          <div id="recentVocabulary" class="compact-list"></div>
+        </article>
+        <article class="mini-panel">
+          <h3>Recent Shadowing</h3>
+          <div id="recentShadowing" class="compact-list"></div>
+        </article>
+        <article class="mini-panel">
+          <h3>Recent Writing Examples</h3>
+          <div id="recentWritingExamples" class="compact-list"></div>
+        </article>
+        <article class="mini-panel">
+          <h3>Backup Data</h3>
+          <p class="item-meta">Export your local records as JSON, or import a backup later.</p>
+          <div class="card-actions backup-actions">
+            <button class="secondary-button" type="button" id="exportData">Export JSON</button>
+            <label class="import-button">
+              Import JSON
+              <input type="file" id="importData" accept="application/json,.json">
+            </label>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel" id="review">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Daily review</p>
+          <h2>Review Today</h2>
+        </div>
+        <button class="primary-button" type="button" id="completeReviewTask">Mark review task done</button>
+      </div>
+      <div class="review-summary" id="reviewSummary"></div>
+      <div class="review-grid">
+        <article class="mini-panel">
+          <h3>Vocabulary to Review</h3>
+          <div class="item-list" id="reviewVocabList"></div>
+        </article>
+        <article class="mini-panel">
+          <h3>Mistakes to Review</h3>
+          <div class="item-list" id="reviewMistakeList"></div>
+        </article>
+        <article class="mini-panel">
+          <h3>Shadowing to Practice</h3>
+          <div class="item-list" id="reviewShadowList"></div>
+        </article>
+        <article class="mini-panel">
+          <h3>Writing Examples to Review</h3>
+          <div class="item-list" id="reviewWritingList"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel" id="plan">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Daily routine</p>
+          <h2>Daily Study Plan</h2>
+        </div>
+        <button class="secondary-button" id="resetPlan">Reset today</button>
+      </div>
+      <div class="task-grid" id="taskGrid"></div>
+    </section>
+
+    <section class="panel" id="log">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Daily record</p>
+          <h2>Daily Study Log</h2>
+        </div>
+      </div>
+      <div class="sync-bar">
+        <button class="secondary-button" type="button" id="syncPlanToLog">Sync Daily Plan</button>
+        <button class="secondary-button" type="button" id="syncVocabToLog">Sync Vocabulary</button>
+        <button class="secondary-button" type="button" id="syncShadowToLog">Sync Shadowing</button>
+        <button class="secondary-button" type="button" id="syncReviewToLog">Sync Review Today</button>
+      </div>
+      <form class="form-grid" id="logForm">
+        <input type="hidden" id="logId">
+        <label>Date <input type="date" id="logDate" required></label>
+        <label>Study hours <input type="number" id="logHours" min="0" max="12" step="0.5" placeholder="3.5"></label>
+        <label>Listening comprehension percentage <input type="number" id="logComprehension" min="0" max="100" placeholder="70"></label>
+        <label class="wide">Listening material <input type="text" id="logListening" placeholder="IELTS conversation, podcast, YouTube video"></label>
+        <label class="wide">New words <textarea id="logWords" placeholder="motivated, interview, CV"></textarea></label>
+        <label class="wide">Useful sentences <textarea id="logSentences" placeholder="I seem to have spilt tea over your CV."></textarea></label>
+        <label class="wide">Shadowing sentences <textarea id="logShadowing" placeholder="Sentences you repeated today"></textarea></label>
+        <label>Speaking topic <input type="text" id="logSpeaking" placeholder="IELTS Part 1: work or study"></label>
+        <label>Writing practice <input type="text" id="logWriting" placeholder="80-word paragraph, Task 1, diary"></label>
+        <label class="wide">Notes <textarea id="logNotes" placeholder="What did you learn today? What should you review tomorrow?"></textarea></label>
+        <div class="form-actions wide">
+          <button class="primary-button" type="submit">Save study log</button>
+          <button class="secondary-button" type="button" id="clearLogForm">Clear form</button>
+        </div>
+      </form>
+      <div class="item-list" id="logList"></div>
+    </section>
+
+    <section class="panel" id="vocabulary">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Words and phrases</p>
+          <h2>Vocabulary Tracker</h2>
+        </div>
+      </div>
+      <form class="form-grid" id="vocabForm">
+        <input type="hidden" id="vocabId">
+        <label>Word or phrase <input type="text" id="vocabWord" required placeholder="motivated"></label>
+        <label>Chinese meaning <input type="text" id="vocabChinese" required placeholder="有动力的"></label>
+        <label class="wide">English example sentence <textarea id="vocabExample" required placeholder="I'm very motivated to learn English."></textarea></label>
+        <label class="wide">My own sentence <textarea id="vocabOwn" placeholder="I feel motivated when I see progress."></textarea></label>
+        <label>Status
+          <select id="vocabStatus">
+            <option>New</option>
+            <option>Learning</option>
+            <option>Mastered</option>
+          </select>
+        </label>
+        <div class="form-actions">
+          <button class="primary-button" type="submit">Save vocabulary</button>
+          <button class="secondary-button" type="button" id="clearVocabForm">Clear</button>
+        </div>
+      </form>
+      <div class="item-list" id="vocabList"></div>
+    </section>
+
+    <section class="panel" id="mistakes">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Review and correct</p>
+          <h2>Mistake Notebook</h2>
+        </div>
+      </div>
+      <form class="form-grid" id="mistakeForm">
+        <input type="hidden" id="mistakeId">
+        <label class="wide">My original sentence <textarea id="mistakeOriginal" required placeholder="other countries people"></textarea></label>
+        <label class="wide">Correct sentence <textarea id="mistakeCorrect" required placeholder="people from other countries"></textarea></label>
+        <label class="wide">Chinese explanation <textarea id="mistakeExplanation" required placeholder="英语里通常说 people from other countries。"></textarea></label>
+        <label>Error type
+          <select id="mistakeType">
+            <option>grammar</option>
+            <option>word choice</option>
+            <option>word order</option>
+            <option>pronunciation</option>
+            <option>listening</option>
+          </select>
+        </label>
+        <div class="form-actions">
+          <button class="primary-button" type="submit">Save mistake</button>
+          <button class="secondary-button" type="button" id="clearMistakeForm">Clear</button>
+        </div>
+      </form>
+      <div class="item-list" id="mistakeList"></div>
+    </section>
+
+    <section class="panel" id="shadowing">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Listen and repeat</p>
+          <h2>Shadowing Practice</h2>
+        </div>
+      </div>
+      <form class="form-grid" id="shadowForm">
+        <input type="hidden" id="shadowId">
+        <label class="wide">Original sentence <textarea id="shadowOriginal" required placeholder="I seem to have spilt tea over your CV."></textarea></label>
+        <label class="wide">Chinese meaning <textarea id="shadowChinese" required placeholder="我好像把茶洒到你的简历上了。"></textarea></label>
+        <label class="wide">Chunking <textarea id="shadowChunking" required placeholder="I seem to have / spilt tea / over your CV."></textarea></label>
+        <label class="wide">Weak form or pronunciation note <textarea id="shadowNote" required placeholder="to have sounds like tuh-uv"></textarea></label>
+        <div class="form-actions wide">
+          <button class="primary-button" type="submit">Save sentence</button>
+          <button class="secondary-button" type="button" id="clearShadowForm">Clear</button>
+        </div>
+      </form>
+      <div class="item-list" id="shadowList"></div>
+    </section>
+
+    <section class="panel" id="writingExamples">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Teacher corrections</p>
+          <h2>Writing Examples</h2>
+        </div>
+      </div>
+      <form class="form-grid" id="writingForm">
+        <input type="hidden" id="writingId">
+        <label>Title <input type="text" id="writingTitle" required placeholder="Why I want to learn English"></label>
+        <label>Date <input type="date" id="writingDate" required></label>
+        <label class="wide">Topic <input type="text" id="writingTopic" required placeholder="English learning goals"></label>
+        <label class="wide">My original writing <textarea id="writingOriginal" required placeholder="Paste your original paragraph here."></textarea></label>
+        <label class="wide">Corrected version <textarea id="writingCorrected" required placeholder="Paste your teacher's corrected version here."></textarea></label>
+        <label class="wide">Chinese explanation <textarea id="writingExplanation" required placeholder="中文解释、错误原因、改进建议"></textarea></label>
+        <label class="wide">Useful sentences <textarea id="writingUseful" placeholder="Good sentences to review later"></textarea></label>
+        <label class="wide">Vocabulary from the writing <textarea id="writingVocabulary" placeholder="challenge = 挑战"></textarea></label>
+        <label>Status
+          <select id="writingStatus">
+            <option>New</option>
+            <option>Learning</option>
+            <option>Mastered</option>
+          </select>
+        </label>
+        <div class="form-actions">
+          <button class="primary-button" type="submit">Add new writing example</button>
+          <button class="secondary-button" type="button" id="clearWritingForm">Clear</button>
+        </div>
+      </form>
+      <div class="item-list" id="writingList"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
